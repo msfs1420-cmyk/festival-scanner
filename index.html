@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>축제 입장 스캐너</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#2b2b2b;
+  background:linear-gradient(180deg,#FF7E5F 0%,#FEB47B 22%,#FF6A88 50%,#8E44AD 78%,#2D1B4E 100%);background-attachment:fixed}
+.wrap{max-width:440px;margin:0 auto;padding:16px}
+.top{text-align:center;color:#fff;text-shadow:2px 2px 0 #3D2C8D;margin:6px 0 14px}
+.top h1{font-size:22px;margin:0;font-weight:900}
+.top p{margin:4px 0 0;font-size:13px;font-weight:700}
+.scr{display:none}.scr.on{display:block}
+.card{background:#FFF8E7;border:3px solid #3D2C8D;border-radius:20px;padding:18px;box-shadow:6px 6px 0 #3D2C8D;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:19px;font-weight:900;color:#3D2C8D}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:10px 0;font-weight:700;line-height:1.4}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:#FF6A88;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #3D2C8D}
+.btn{display:block;width:100%;padding:16px;border:3px solid #3D2C8D;border-radius:16px;background:#FF8C42;color:#fff;font-size:18px;font-weight:900;box-shadow:4px 4px 0 #3D2C8D;margin-top:12px;text-align:center;cursor:pointer;font-family:inherit}
+.btn:disabled{background:#c9b8a8;box-shadow:none}
+.btn.sub{background:#3D2C8D}
+.btn.ghost{background:#fff;color:#3D2C8D}
+.cam{position:relative;border:3px solid #3D2C8D;border-radius:20px;overflow:hidden;background:#000;box-shadow:6px 6px 0 #3D2C8D}
+video{width:100%;display:block}
+.frame{position:absolute;left:18%;right:18%;top:18%;bottom:18%;border:4px dashed #FFD166;border-radius:16px}
+.hint{text-align:center;color:#fff;font-weight:900;font-size:17px;text-shadow:2px 2px 0 #3D2C8D;margin:12px 0}
+.info-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:2px dashed #3D2C8D55;font-size:16px}
+.info-row b{color:#3D2C8D;text-align:right}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.chip{padding:16px;border:3px solid #3D2C8D;border-radius:14px;background:#fff;font-size:18px;font-weight:900;color:#3D2C8D;box-shadow:3px 3px 0 #3D2C8D;cursor:pointer;font-family:inherit}
+.chip.sel{background:#FFD166}
+.spin{width:54px;height:54px;border:6px solid #fff;border-top-color:#FF6A88;border-radius:50%;margin:30px auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lt{text-align:center;color:#fff;font-weight:900;font-size:19px;text-shadow:2px 2px 0 #3D2C8D}
+.safe{text-align:center}
+.safe .big{font-size:24px;font-weight:900;color:#3D2C8D;margin:6px 0}
+.cnt{font-size:56px;font-weight:900;color:#FF6A88;margin:6px 0;text-shadow:2px 2px 0 #3D2C8D}
+.cntline{text-align:center;color:#fff;font-weight:900;font-size:17px;text-shadow:2px 2px 0 #3D2C8D;margin-top:10px}
+.contact{background:#3D2C8D;color:#fff;border-radius:14px;padding:12px;margin-top:12px;font-weight:700;text-align:center;line-height:1.5}
+.contact a{color:#FFD166;font-size:21px;font-weight:900;text-decoration:none}
+.err{color:#fff;font-weight:900;font-size:15px;margin-top:10px;text-align:center;text-shadow:1px 1px 0 #3D2C8D}
+.hide{display:none!important}
+</style></head>
+<body><div class="wrap">
+<div class="top"><h1>🏫 대성고등학교 학교축제</h1><p>입장 QR 스캐너</p></div>
+
+<section id="s-tutorial" class="scr">
+  <div class="card">
+    <h2>📘 이용 안내</h2>
+    <div class="step"><span class="num">1</span><span>카메라를 입장 QR 코드에 맞춰 주세요</span></div>
+    <div class="step"><span class="num">2</span><span>이름, 연락처, 방문 목적이 맞는지 확인한 뒤 확인을 누르세요</span></div>
+    <div class="step"><span class="num">3</span><span>이동할 층을 고르고 확인을 누르세요</span></div>
+    <div class="step"><span class="num">4</span><span>안내가 끝나면 다음 방문자를 위해 처음부터 다시 시작합니다</span></div>
+  </div>
+  <div class="card" style="text-align:center">
+    <h2>📞 담당자</h2>
+    <div id="adminName" style="font-size:17px;font-weight:800"></div>
+    <div class="contact">문제 및 오류가 발생하면 내 전화번호로 연락주세요!<br><a class="tel"></a></div>
+  </div>
+  <div class="cntline">다음 화면까지 <span id="tutCnt">5</span>초</div>
+</section>
+
+<section id="s-scan" class="scr">
+  <div id="camBox" class="cam">
+    <video id="video" playsinline muted></video>
+    <div class="frame"></div>
+  </div>
+  <div id="fallback" class="card hide" style="margin-top:14px;text-align:center">
+    <h2>📷 카메라를 쓸 수 없어요</h2>
+    <p style="font-weight:700;font-size:14px">카메라 권한을 허용했는지 확인하거나, 아래에서 QR 사진을 찍어 주세요.</p>
+    <input id="fileIn" type="file" accept="image/*" capture="environment" style="width:100%">
+  </div>
+  <div class="hint">QR 코드를 네모 안에 맞춰 주세요</div>
+  <div id="scanMsg" class="err"></div>
+</section>
+
+<section id="s-loading" class="scr">
+  <div class="spin"></div>
+  <div id="loadTxt" class="lt">조회중입니다...</div>
+</section>
+
+<section id="s-info" class="scr">
+  <div class="card">
+    <h2>🎟️ 등록 정보</h2>
+    <div class="info-row"><span>이름</span><b id="iName"></b></div>
+    <div class="info-row"><span>전화번호</span><b id="iPhone"></b></div>
+    <div class="info-row"><span>출입 목적</span><b id="iPurpose"></b></div>
+    <div class="info-row"><span>학교</span><b id="iSchool"></b></div>
+    <div class="info-row"><span>등록번호</span><b id="iId"></b></div>
+    <button class="btn" onclick="onVerify()">✅ 확인</button>
+  </div>
+  <button class="btn ghost" onclick="goScan()">다시 스캔</button>
+</section>
+
+<section id="s-floor" class="scr">
+  <div class="card">
+    <h2>🪜 이동하시려는 각 층을 선택해주세요</h2>
+    <div id="floors" class="chips"></div>
+  </div>
+  <button id="floorBtn" class="btn" disabled onclick="onFloorOk()">확인</button>
+</section>
+
+<section id="s-safe" class="scr">
+  <div class="card safe">
+    <h2>🚶 이동 안내</h2>
+    <div class="big">선택한 층: <span id="safeFloor"></span></div>
+    <div class="big">안전하게 이동해주세요!</div>
+    <div class="cnt" id="safeCnt">5</div>
+    <div class="contact">문제 및 오류가 발생하면 내 전화번호로 연락주세요!<br><a class="tel"></a></div>
+  </div>
+</section>
+
+<section id="s-error" class="scr">
+  <div class="card" style="text-align:center">
+    <h2>⚠️ 확인이 필요해요</h2>
+    <p id="errTxt" style="font-weight:800;font-size:16px"></p>
+    <div class="contact">문제 및 오류가 발생하면 내 전화번호로 연락주세요!<br><a class="tel"></a></div>
+  </div>
+  <button class="btn" onclick="goScan()">다시 스캔</button>
+</section>
+</div>
+
+<script>
+// ===== 설정 (이 부분만 수정하세요) =====
+var API_URL = 'https://script.google.com/macros/s/AKfycbxvb-6tCryFijfQUb6i8ifQF4HEPmgThbkR8RY60_w9my7jdokDU3SwmnJg32wbVpnU/exec';
+var CFG = {
+  prefix: 'FEST5|',
+  floors: ['1층', '2층', '3층', '4층', '5층'],
+  adminName: '장하람',
+  adminPhone: '01097041239'
+};
+
+// ===== 공통 =====
+function $(id) { return document.getElementById(id); }
+var SCREENS = ['tutorial', 'scan', 'loading', 'info', 'floor', 'safe', 'error'];
+var stream = null, camFailed = false, scanning = false, loopOn = false, timer = null;
+var cur = null, pickedFloor = '';
+var video = $('video');
+var canvas = document.createElement('canvas');
+var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+function show(name) {
+  SCREENS.forEach(function (s) { $('s-' + s).classList.toggle('on', s === name); });
+}
+
+function countdown(sec, elId, done) {
+  clearTimeout(timer);
+  var n = sec;
+  $(elId).textContent = n;
+  (function step() {
+    n--;
+    if (n <= 0) { done(); return; }
+    $(elId).textContent = n;
+    timer = setTimeout(step, 1000);
+  })();
+}
+
+// 다른 도메인에서도 안정적으로 동작하도록 JSONP 방식 사용
+function api(params) {
+  return new Promise(function (resolve, reject) {
+    var cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
+    var s = document.createElement('script');
+    var timeout = setTimeout(function () { cleanup(); reject(new Error('응답 시간 초과')); }, 15000);
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[cb];
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cb] = function (data) { cleanup(); resolve(data); };
+    s.onerror = function () { cleanup(); reject(new Error('네트워크 오류')); };
+    var q = Object.keys(params).map(function (k) {
+      return k + '=' + encodeURIComponent(params[k]);
+    });
+    q.push('callback=' + cb);
+    s.src = API_URL + '?' + q.join('&');
+    document.body.appendChild(s);
+  });
+}
+
+// 최소 1.5초는 로딩 문구를 보여줌
+function minWait(t0, fn) {
+  setTimeout(fn, Math.max(0, 1500 - (Date.now() - t0)));
+}
+
+// ===== 흐름 =====
+function goTutorial() {
+  stopScan(); clearTimeout(timer);
+  show('tutorial');
+  countdown(5, 'tutCnt', goScan);
+}
+
+function goScan() {
+  clearTimeout(timer);
+  show('scan');
+  $('scanMsg').textContent = '';
+  scanning = true;
+  if (!stream && !camFailed) initCam();
+  if (!loopOn) { loopOn = true; requestAnimationFrame(tick); }
+}
+
+function stopScan() { scanning = false; }
+
+function initCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { useFallback(); return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+    .then(function (s) {
+      stream = s;
+      video.srcObject = s;
+      return video.play();
+    })
+    .catch(function () { useFallback(); });
+}
+
+function useFallback() {
+  camFailed = true;
+  $('camBox').classList.add('hide');
+  $('fallback').classList.remove('hide');
+}
+
+function tick() {
+  if (!scanning || !stream) { loopOn = false; return; }
+  if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    if (code && code.data.indexOf(CFG.prefix) === 0) { onCode(code.data); return; }
+  }
+  requestAnimationFrame(tick);
+}
+
+// 사진 파일로 QR 읽기 (카메라를 못 쓸 때)
+$('fileIn').addEventListener('change', function (ev) {
+  var f = ev.target.files[0];
+  if (!f) return;
+  var im = new Image();
+  im.onload = function () {
+    canvas.width = im.width; canvas.height = im.height;
+    ctx.drawImage(im, 0, 0);
+    var d = ctx.getImageData(0, 0, im.width, im.height);
+    var code = jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' });
+    if (code && code.data.indexOf(CFG.prefix) === 0) onCode(code.data);
+    else $('scanMsg').textContent = 'QR을 읽지 못했어요. 가까이에서 밝게 다시 찍어 주세요.';
+    ev.target.value = '';
+  };
+  im.src = URL.createObjectURL(f);
+});
+
+function onCode(text) {
+  stopScan();
+  show('loading');
+  $('loadTxt').textContent = '조회중입니다...';
+  var t0 = Date.now();
+  api({ api: 'lookup', text: text }).then(function (res) {
+    minWait(t0, function () {
+      if (!res.ok) { showError(res.error); return; }
+      cur = res.record;
+      $('iName').textContent = cur.name;
+      $('iPhone').textContent = cur.phone;
+      $('iPurpose').textContent = cur.purpose;
+      $('iSchool').textContent = cur.school;
+      $('iId').textContent = cur.id;
+      show('info');
+    });
+  }).catch(function (e) { showError('서버 연결 실패: ' + e.message); });
+}
+
+function onVerify() {
+  show('loading');
+  $('loadTxt').textContent = '일치하는지 확인중입니다...';
+  var t0 = Date.now();
+  api({ api: 'confirm', id: cur.id, name: cur.name }).then(function (res) {
+    minWait(t0, function () {
+      if (!res.ok) { showError(res.error); return; }
+      goFloor();
+    });
+  }).catch(function (e) { showError('서버 연결 실패: ' + e.message); });
+}
+
+function goFloor() {
+  pickedFloor = '';
+  var box = $('floors');
+  box.innerHTML = '';
+  CFG.floors.forEach(function (f) {
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = f;
+    b.onclick = function () {
+      pickedFloor = f;
+      document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('sel', c === b); });
+      $('floorBtn').disabled = false;
+    };
+    box.appendChild(b);
+  });
+  $('floorBtn').disabled = true;
+  show('floor');
+}
+
+function onFloorOk() {
+  if (!pickedFloor) return;
+  $('safeFloor').textContent = pickedFloor;
+  show('safe');
+  countdown(5, 'safeCnt', goTutorial);
+}
+
+function showError(m) {
+  stopScan(); clearTimeout(timer);
+  $('errTxt').textContent = m;
+  show('error');
+}
+
+// ===== 시작 =====
+document.querySelectorAll('.tel').forEach(function (a) {
+  a.href = 'tel:' + CFG.adminPhone.replace(/-/g, '');
+  a.textContent = CFG.adminPhone;
+});
+$('adminName').textContent = CFG.adminName;
+goTutorial();
+</script>
+</body></html>
