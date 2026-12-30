@@ -24,21 +24,21 @@ body{margin:0;min-height:100vh;font-family:"Malgun Gothic","맑은 고딕",sans-
 .btn.small{display:inline-block;width:auto;flex:1;padding:12px 10px;font-size:14px;margin-top:0}
 .btns{display:flex;gap:8px;margin-top:12px}
 .modeBar{display:flex;gap:8px;margin-bottom:12px}
-.modeBtn{flex:1;padding:12px 6px;border:3px solid #3D2C8D;border-radius:14px;background:#fff;font-size:15px;font-weight:900;color:#3D2C8D;box-shadow:3px 3px 0 #3D2C8D;font-family:inherit;cursor:pointer}
+.modeBtn{flex:1;padding:14px 6px;border:3px solid #3D2C8D;border-radius:14px;background:#fff;font-size:15px;font-weight:900;color:#3D2C8D;box-shadow:3px 3px 0 #3D2C8D;font-family:inherit;cursor:pointer}
 .modeBtn.on{background:#FFD166}
 .camBox{position:relative;border:3px solid #3D2C8D;border-radius:20px;overflow:hidden;background:#000;box-shadow:6px 6px 0 #3D2C8D}
 video{width:100%;display:block;max-height:62vh;object-fit:cover}
 .frame{position:absolute;left:14%;right:14%;top:16%;bottom:16%;border:4px dashed #FFD166;border-radius:16px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
 .torchWrap{position:absolute;right:10px;top:10px}
 .chipBtn{padding:8px 12px;border:2px solid #3D2C8D;border-radius:12px;background:#FFD166;font-weight:900;color:#3D2C8D;font-family:inherit}
-.devBox{background:#FFF8E7;border:3px solid #3D2C8D;border-radius:20px;padding:26px 18px;text-align:center;box-shadow:6px 6px 0 #3D2C8D}
+.devBox{background:#FFF8E7;border:3px solid #3D2C8D;border-radius:20px;padding:26px 18px;text-align:center;box-shadow:6px 6px 0 #3D2C8D;cursor:default}
 .devIcon{font-size:60px;line-height:1}
 .devTitle{font-size:22px;font-weight:900;color:#3D2C8D;margin:10px 0 6px}
 .devSub{font-size:15px;font-weight:700;color:#555;line-height:1.5}
 .devStatus{margin-top:16px;padding:12px;border-radius:14px;font-size:18px;font-weight:900;border:3px solid #3D2C8D;min-height:52px;display:flex;align-items:center;justify-content:center;background:#fff;color:#3D2C8D}
 .devStatus.ok{background:#00B894;color:#fff}
 .devStatus.no{background:#D63031;color:#fff}
-.devStatus.busy{background:#FFD166;color:#3D2C8D}
+.devLast{margin-top:12px;font-size:13px;color:#666;word-break:break-all;min-height:18px}
 .guide{text-align:center;color:#fff;font-weight:900;font-size:16px;text-shadow:2px 2px 0 #3D2C8D;margin:12px 0;min-height:24px;line-height:1.4}
 .manual{margin-top:12px}
 input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-radius:12px;margin:8px 0;font-family:inherit;background:#fff}
@@ -70,7 +70,7 @@ input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-rad
 <section id="s-tutorial" class="scr">
   <div class="card">
     <h2>📘 이용 안내</h2>
-    <div class="step"><span class="num">1</span><span>스캐너에 입장 QR을 대거나 카메라로 맞춰 주세요</span></div>
+    <div class="step"><span class="num">1</span><span>스캐너 장비 또는 카메라로 입장 QR을 찍어 주세요</span></div>
     <div class="step"><span class="num">2</span><span>출입 승인이 뜨면 확인을 누르세요</span></div>
     <div class="step"><span class="num">3</span><span>이동할 층을 고르고 확인을 누르세요</span></div>
     <div class="step"><span class="num">4</span><span>안내가 끝나면 다음 방문자를 위해 처음부터 다시 시작합니다</span></div>
@@ -110,6 +110,7 @@ input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-rad
       <div class="devTitle">스캐너에 QR을 대 주세요</div>
       <div class="devSub">참가자 폰 화면의 입장 QR을<br>스캐너 앞에 대면 자동으로 조회됩니다</div>
       <div id="devStatus" class="devStatus">● 대기 중</div>
+      <div id="devLast" class="devLast">스캐너 입력: 아직 없음</div>
     </div>
   </div>
 
@@ -181,7 +182,6 @@ input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-rad
 
 <script>
 // ===== 설정 (이 부분만 수정하세요) =====
-// 학교축제방문자03 (등록 웹 앱) /exec 주소
 var API_URL = 'https://script.google.com/macros/s/AKfycbxFnKgJW4v3hBiZ67i2BX7l_5duS1J1WOavuG5iWRalB6JbRth8to4Qfz1v7h8gv-R8Vg/exec';
 var CFG = {
   floors: ['1층', '2층', '3층', '4층', '5층'],
@@ -202,7 +202,7 @@ function showScreen(name) {
 
 function setMsg(t) { $('scanMsg').textContent = t || ''; }
 
-// 스캐너/카메라 QR: "FEST5|" 형식만 허용 (앞부분 기호가 깨져도 허용)
+// 스캐너/카메라 QR: "FEST5|1ACDF81B" 형식 (구분 기호가 달라도 허용)
 function parseQR(raw) {
   var s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
   var m = s.match(/^FEST5\W?([0-9A-F]{8})$/);
@@ -231,7 +231,7 @@ function countdown(sec, elId, done) {
   })();
 }
 
-// 승인/불가 소리 (브라우저가 허용한 뒤부터 소리 남)
+// 승인 / 불가 소리
 function beep(ok) {
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -269,7 +269,7 @@ function api(params) {
   });
 }
 
-/* ===================== 모드 ===================== */
+/* ===================== 모드 선택 ===================== */
 var mode = 'camera';
 try { mode = localStorage.getItem('scanMode') || 'camera'; } catch (e) {}
 
@@ -280,15 +280,18 @@ function setMode(m) {
   $('modeDev').classList.toggle('on', m === 'device');
   $('camWrap').classList.toggle('hide', m !== 'camera');
   $('devWrap').classList.toggle('hide', m !== 'device');
-  $('guide').textContent = m === 'device' ? '' : '축제 QR을 네모 안에 맞춰 주세요';
+  $('guide').textContent = m === 'device' ? '스캐너 앞에 QR을 대 주세요' : '축제 QR을 네모 안에 맞춰 주세요';
   if (screenNow === 'scan') applyModeRuntime();
 }
 
 function applyModeRuntime() {
   if (mode === 'camera') {
-    if (!stream) startCam(null).catch(function (e) {
-      setMsg('카메라를 켤 수 없어요 (' + (e && e.name ? e.name : '권한') + '). 🔌 스캐너 장비 모드나 직접 입력을 이용하세요.');
-    });
+    devBuf = ''; clearTimeout(devTimer);
+    if (!stream) {
+      startCam(null).catch(function (e) {
+        setMsg('카메라를 켤 수 없어요 (' + (e && e.name ? e.name : '권한') + '). 🔌 스캐너 장비 모드를 선택하거나 직접 입력을 이용하세요.');
+      });
+    }
     startScanLoop();
   } else {
     stopScanLoop();
@@ -303,19 +306,20 @@ function devStatus(text, cls) {
   el.className = 'devStatus' + (cls ? ' ' + cls : '');
 }
 
-/* ===================== 장비 모드 (USB 스캐너 = 키보드 입력) ===================== */
+/* ===================== 스캐너 장비 입력 (USB = 키보드처럼 입력) ===================== */
 var devBuf = '', devTimer = null;
 
 document.addEventListener('keydown', function (e) {
   if (!(screenNow === 'scan' && mode === 'device')) return;
-  if (document.activeElement && document.activeElement.id === 'manual') return;
+  var ae = document.activeElement;
+  if (ae && ae.id === 'manual') return;          // 직접 입력 칸에 쓰는 중이면 무시
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === 'Enter') { e.preventDefault(); flushDev(); return; }
   if (e.key && e.key.length === 1) {
     e.preventDefault();
     devBuf += e.key;
     clearTimeout(devTimer);
-    // 스캐너는 글자를 아주 빠르게 보냄 → 짧은 멈춤이면 한 번의 스캔으로 처리
+    // 스캐너는 글자를 매우 빠르게 보냄 → 잠깐 멈추면 한 번의 스캔으로 처리
     devTimer = setTimeout(flushDev, 200);
   }
 });
@@ -325,10 +329,12 @@ function flushDev() {
   devTimer = null;
   var raw = devBuf;
   devBuf = '';
-  if (raw.length >= 3) onScanned(raw);
+  if (raw.length < 3) return;
+  $('devLast').textContent = '스캐너 입력: ' + raw;
+  onScanned(raw);
 }
 
-/* ===================== 카메라 & 인식 ===================== */
+/* ===================== 카메라 ===================== */
 var video = $('video');
 var canvas = document.createElement('canvas');
 var ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -466,11 +472,11 @@ function stopScanLoop() {
   scanTimer = null;
 }
 
-/* ===================== 인식 결과 처리 (카메라/장비/사진 공통) ===================== */
+/* ===================== 인식 결과 처리 (카메라 / 장비 / 사진 공통) ===================== */
 function onScanned(raw) {
   var now = Date.now();
   var t = String(raw).trim().toUpperCase().replace(/\s+/g, '');
-  if (t === lastRaw && now - lastRawAt < 3000) return;   // 같은 QR 3초 중복 무시
+  if (t === lastRaw && now - lastRawAt < 3000) return;   // 같은 QR은 3초 동안 무시
   lastRaw = t; lastRawAt = now;
   lastSeen = now;
 
@@ -482,10 +488,11 @@ function onScanned(raw) {
     return;
   }
   setMsg('');
+  if (mode === 'device') devStatus('조회중...', '');
   lookup(id);
 }
 
-/* ===================== 흐름 ===================== */
+/* ===================== 화면 흐름 ===================== */
 function goTutorial() {
   stopScanLoop(); clearTimeout(timer);
   stopStream();
@@ -498,8 +505,9 @@ function goScan() {
   clearTimeout(timer);
   showScreen('scan');
   setMsg('');
+  devStatus('● 대기 중', '');
   lastRaw = ''; lastRawAt = 0; lastSeen = Date.now();
-  setMode(mode);   // 화면 버튼 상태 + 카메라 또는 장비 대기 시작
+  setMode(mode);
 }
 
 // 등록 정보 조회 + 승인 판정 (출입 기록은 확인 버튼에서만 저장)
@@ -644,4 +652,4 @@ document.querySelectorAll('.tel').forEach(function (a) {
 $('adminName').textContent = CFG.adminName;
 goTutorial();
 </script>
-</body></html>
+</body></html>s
