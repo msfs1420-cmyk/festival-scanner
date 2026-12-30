@@ -12,6 +12,7 @@ body{margin:0;min-height:100vh;font-family:"Malgun Gothic","맑은 고딕",sans-
 .top h1{font-size:22px;margin:0;font-weight:900}
 .top p{margin:4px 0 0;font-size:13px;font-weight:700}
 .scr{display:none}.scr.on{display:block}
+.hide{display:none!important}
 .card{background:#FFF8E7;border:3px solid #3D2C8D;border-radius:20px;padding:18px;box-shadow:6px 6px 0 #3D2C8D;margin-bottom:14px}
 .card h2{margin:0 0 10px;font-size:19px;font-weight:900;color:#3D2C8D}
 .step{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:10px 0;font-weight:700;line-height:1.4}
@@ -22,12 +23,22 @@ body{margin:0;min-height:100vh;font-family:"Malgun Gothic","맑은 고딕",sans-
 .btn.ghost{background:#fff;color:#3D2C8D}
 .btn.small{display:inline-block;width:auto;flex:1;padding:12px 10px;font-size:14px;margin-top:0}
 .btns{display:flex;gap:8px;margin-top:12px}
-.hide{display:none!important}
+.modeBar{display:flex;gap:8px;margin-bottom:12px}
+.modeBtn{flex:1;padding:12px 6px;border:3px solid #3D2C8D;border-radius:14px;background:#fff;font-size:15px;font-weight:900;color:#3D2C8D;box-shadow:3px 3px 0 #3D2C8D;font-family:inherit;cursor:pointer}
+.modeBtn.on{background:#FFD166}
 .camBox{position:relative;border:3px solid #3D2C8D;border-radius:20px;overflow:hidden;background:#000;box-shadow:6px 6px 0 #3D2C8D}
 video{width:100%;display:block;max-height:62vh;object-fit:cover}
 .frame{position:absolute;left:14%;right:14%;top:16%;bottom:16%;border:4px dashed #FFD166;border-radius:16px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
 .torchWrap{position:absolute;right:10px;top:10px}
 .chipBtn{padding:8px 12px;border:2px solid #3D2C8D;border-radius:12px;background:#FFD166;font-weight:900;color:#3D2C8D;font-family:inherit}
+.devBox{background:#FFF8E7;border:3px solid #3D2C8D;border-radius:20px;padding:26px 18px;text-align:center;box-shadow:6px 6px 0 #3D2C8D}
+.devIcon{font-size:60px;line-height:1}
+.devTitle{font-size:22px;font-weight:900;color:#3D2C8D;margin:10px 0 6px}
+.devSub{font-size:15px;font-weight:700;color:#555;line-height:1.5}
+.devStatus{margin-top:16px;padding:12px;border-radius:14px;font-size:18px;font-weight:900;border:3px solid #3D2C8D;min-height:52px;display:flex;align-items:center;justify-content:center;background:#fff;color:#3D2C8D}
+.devStatus.ok{background:#00B894;color:#fff}
+.devStatus.no{background:#D63031;color:#fff}
+.devStatus.busy{background:#FFD166;color:#3D2C8D}
 .guide{text-align:center;color:#fff;font-weight:900;font-size:16px;text-shadow:2px 2px 0 #3D2C8D;margin:12px 0;min-height:24px;line-height:1.4}
 .manual{margin-top:12px}
 input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-radius:12px;margin:8px 0;font-family:inherit;background:#fff}
@@ -59,7 +70,7 @@ input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-rad
 <section id="s-tutorial" class="scr">
   <div class="card">
     <h2>📘 이용 안내</h2>
-    <div class="step"><span class="num">1</span><span>후면 카메라를 입장 QR에 맞춰 주세요</span></div>
+    <div class="step"><span class="num">1</span><span>스캐너에 입장 QR을 대거나 카메라로 맞춰 주세요</span></div>
     <div class="step"><span class="num">2</span><span>출입 승인이 뜨면 확인을 누르세요</span></div>
     <div class="step"><span class="num">3</span><span>이동할 층을 고르고 확인을 누르세요</span></div>
     <div class="step"><span class="num">4</span><span>안내가 끝나면 다음 방문자를 위해 처음부터 다시 시작합니다</span></div>
@@ -74,15 +85,34 @@ input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-rad
 
 <!-- 2. 스캔 -->
 <section id="s-scan" class="scr">
-  <div class="camBox">
-    <video id="video" playsinline muted></video>
-    <div class="frame"></div>
-    <div class="torchWrap"><button id="torchBtn" class="chipBtn hide" onclick="toggleTorch()">💡 손전등</button></div>
+  <div class="modeBar">
+    <button id="modeCam" class="modeBtn" onclick="setMode('camera')">📷 카메라 모드</button>
+    <button id="modeDev" class="modeBtn" onclick="setMode('device')">🔌 스캐너 장비</button>
   </div>
-  <div class="btns">
-    <button class="btn small ghost" onclick="switchCam()">🔄 카메라 전환</button>
-    <button class="btn small sub" onclick="openFile()">📷 사진으로 스캔</button>
+
+  <!-- 카메라 모드 -->
+  <div id="camWrap" class="hide">
+    <div class="camBox">
+      <video id="video" playsinline muted></video>
+      <div class="frame"></div>
+      <div class="torchWrap"><button id="torchBtn" class="chipBtn hide" onclick="toggleTorch()">💡 손전등</button></div>
+    </div>
+    <div class="btns">
+      <button class="btn small ghost" onclick="switchCam()">🔄 카메라 전환</button>
+      <button class="btn small sub" onclick="openFile()">📷 사진으로 스캔</button>
+    </div>
   </div>
+
+  <!-- 스캐너 장비 모드 -->
+  <div id="devWrap" class="hide">
+    <div class="devBox">
+      <div class="devIcon">🔌</div>
+      <div class="devTitle">스캐너에 QR을 대 주세요</div>
+      <div class="devSub">참가자 폰 화면의 입장 QR을<br>스캐너 앞에 대면 자동으로 조회됩니다</div>
+      <div id="devStatus" class="devStatus">● 대기 중</div>
+    </div>
+  </div>
+
   <div id="guide" class="guide">축제 QR을 네모 안에 맞춰 주세요</div>
 
   <div class="card manual">
@@ -101,7 +131,7 @@ input{width:100%;padding:12px;font-size:16px;border:2px solid #3D2C8D;border-rad
   <div id="loadTxt" class="lt">조회중입니다...</div>
 </section>
 
-<!-- 4. 정보 / 승인 결과 -->
+<!-- 4. 등록 정보 / 승인 결과 -->
 <section id="s-info" class="scr">
   <div class="card">
     <h2>🎟️ 등록 정보</h2>
@@ -159,13 +189,12 @@ var CFG = {
   adminPhone: '01097041239'
 };
 
-// ===== 공통 =====
-var ID_RE = /^[0-9A-F]{8}$/;
-var QR_RE = /^FEST5\|[0-9A-F]{8}$/;
-
+/* ===================== 공통 ===================== */
 function $(id) { return document.getElementById(id); }
+var screenNow = 'tutorial';
 
 function showScreen(name) {
+  screenNow = name;
   ['tutorial', 'scan', 'loading', 'info', 'floor', 'safe', 'error'].forEach(function (s) {
     $('s-' + s).classList.toggle('on', s === name);
   });
@@ -173,11 +202,18 @@ function showScreen(name) {
 
 function setMsg(t) { $('scanMsg').textContent = t || ''; }
 
-// "FEST5|1ACDF81B" / "1ACDF81B" / 공백, 소문자 모두 허용 → 8자리 등록번호 또는 ''
-function parseId(text) {
-  var s = String(text || '').trim().toUpperCase().replace(/\s+/g, '');
-  if (s.indexOf('FEST5|') === 0) s = s.slice(6);
-  return ID_RE.test(s) ? s : '';
+// 스캐너/카메라 QR: "FEST5|" 형식만 허용 (앞부분 기호가 깨져도 허용)
+function parseQR(raw) {
+  var s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  var m = s.match(/^FEST5\W?([0-9A-F]{8})$/);
+  return m ? m[1] : '';
+}
+
+// 직접 입력: "FEST5|1ACDF81B" 또는 "1ACDF81B" 모두 허용
+function parseManual(raw) {
+  var s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  var m = s.match(/^(?:FEST5\W?)?([0-9A-F]{8})$/);
+  return m ? m[1] : '';
 }
 
 function minWait(t0, fn) { setTimeout(fn, Math.max(0, 1500 - (Date.now() - t0))); }
@@ -195,7 +231,23 @@ function countdown(sec, elId, done) {
   })();
 }
 
-// JSONP 호출 (Apps Script는 CORS 대신 이 방식이 안정적)
+// 승인/불가 소리 (브라우저가 허용한 뒤부터 소리 남)
+function beep(ok) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var a = new AC();
+    var o = a.createOscillator();
+    var g = a.createGain();
+    o.frequency.value = ok ? 880 : 220;
+    o.connect(g);
+    g.connect(a.destination);
+    g.gain.value = 0.2;
+    o.start();
+    o.stop(a.currentTime + (ok ? 0.15 : 0.4));
+  } catch (e) {}
+}
+
+// JSONP 호출
 function api(params) {
   return new Promise(function (resolve, reject) {
     var cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
@@ -217,12 +269,71 @@ function api(params) {
   });
 }
 
+/* ===================== 모드 ===================== */
+var mode = 'camera';
+try { mode = localStorage.getItem('scanMode') || 'camera'; } catch (e) {}
+
+function setMode(m) {
+  mode = m;
+  try { localStorage.setItem('scanMode', m); } catch (e) {}
+  $('modeCam').classList.toggle('on', m === 'camera');
+  $('modeDev').classList.toggle('on', m === 'device');
+  $('camWrap').classList.toggle('hide', m !== 'camera');
+  $('devWrap').classList.toggle('hide', m !== 'device');
+  $('guide').textContent = m === 'device' ? '' : '축제 QR을 네모 안에 맞춰 주세요';
+  if (screenNow === 'scan') applyModeRuntime();
+}
+
+function applyModeRuntime() {
+  if (mode === 'camera') {
+    if (!stream) startCam(null).catch(function (e) {
+      setMsg('카메라를 켤 수 없어요 (' + (e && e.name ? e.name : '권한') + '). 🔌 스캐너 장비 모드나 직접 입력을 이용하세요.');
+    });
+    startScanLoop();
+  } else {
+    stopScanLoop();
+    stopStream();
+    devStatus('● 대기 중', '');
+  }
+}
+
+function devStatus(text, cls) {
+  var el = $('devStatus');
+  el.textContent = text;
+  el.className = 'devStatus' + (cls ? ' ' + cls : '');
+}
+
+/* ===================== 장비 모드 (USB 스캐너 = 키보드 입력) ===================== */
+var devBuf = '', devTimer = null;
+
+document.addEventListener('keydown', function (e) {
+  if (!(screenNow === 'scan' && mode === 'device')) return;
+  if (document.activeElement && document.activeElement.id === 'manual') return;
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'Enter') { e.preventDefault(); flushDev(); return; }
+  if (e.key && e.key.length === 1) {
+    e.preventDefault();
+    devBuf += e.key;
+    clearTimeout(devTimer);
+    // 스캐너는 글자를 아주 빠르게 보냄 → 짧은 멈춤이면 한 번의 스캔으로 처리
+    devTimer = setTimeout(flushDev, 200);
+  }
+});
+
+function flushDev() {
+  clearTimeout(devTimer);
+  devTimer = null;
+  var raw = devBuf;
+  devBuf = '';
+  if (raw.length >= 3) onScanned(raw);
+}
+
 /* ===================== 카메라 & 인식 ===================== */
 var video = $('video');
 var canvas = document.createElement('canvas');
 var ctx = canvas.getContext('2d', { willReadFrequently: true });
 var stream = null, track = null, cams = [], camIdx = 0;
-var scanning = false, scanTimer = null, busy = false, torchOn = false;
+var scanTimer = null, busy = false, torchOn = false;
 var lastRaw = '', lastRawAt = 0, lastSeen = 0, lastGuideAt = 0;
 var detector = null;
 try {
@@ -257,7 +368,6 @@ function startCam(deviceId) {
   });
 }
 
-// 자동 초점, 자동 노출, 자동 화이트밸런스 / 손전등 지원 여부
 function tuneTrack() {
   if (!track || !track.getCapabilities) return Promise.resolve();
   var cap = track.getCapabilities(), adv = [];
@@ -286,7 +396,6 @@ function switchCam() {
   startCam(cams[camIdx].deviceId).catch(function () { setMsg('카메라 전환에 실패했어요.'); });
 }
 
-// 화면 터치 시 초점 다시 맞추기
 video.addEventListener('click', function () {
   if (!track || !track.getCapabilities) return;
   var cap = track.getCapabilities();
@@ -305,7 +414,6 @@ function toggleTorch() {
   }).catch(function () { torchOn = false; });
 }
 
-// jsQR: 전체 화면 → 중앙 확대 순서로 검사
 function grab(sx, sy, sw, sh, targetW) {
   canvas.width = targetW;
   canvas.height = Math.round(sh * targetW / sw);
@@ -323,9 +431,9 @@ function jsqrFrame() {
   return grab(Math.round((w - cw) / 2), Math.round((h - ch) / 2), cw, ch, 1000);
 }
 
-// 약 8회/초 스캔
 function scanTick() {
-  if (!scanning || busy || !stream || video.readyState < 2 || !video.videoWidth) return;
+  if (screenNow !== 'scan' || mode !== 'camera') return;
+  if (busy || !stream || video.readyState < 2 || !video.videoWidth) return;
   busy = true;
   var p = detector
     ? detector.detect(video).then(function (codes) {
@@ -338,11 +446,11 @@ function scanTick() {
 
   p.then(function (raw) {
     if (!raw) raw = jsqrFrame();
-    if (raw) handleRaw(raw);
+    if (raw) onScanned(raw);
   }).catch(function () {}).then(function () {
     busy = false;
     var now = Date.now();
-    if (scanning && now - lastSeen > 6000 && now - lastGuideAt > 6000) {
+    if (screenNow === 'scan' && mode === 'camera' && now - lastSeen > 6000 && now - lastGuideAt > 6000) {
       $('guide').textContent = 'QR을 10~20cm 거리에서 화면 중앙에 맞춰 주세요. 반사되면 손전등을 끄고, 화면을 터치하면 초점이 맞춰집니다.';
       lastGuideAt = now;
     }
@@ -358,31 +466,30 @@ function stopScanLoop() {
   scanTimer = null;
 }
 
-// 인식된 문자열 처리
-function handleRaw(raw) {
-  lastSeen = Date.now();
-  var t = String(raw).trim().toUpperCase().replace(/\s+/g, '');
+/* ===================== 인식 결과 처리 (카메라/장비/사진 공통) ===================== */
+function onScanned(raw) {
   var now = Date.now();
-  if (t === lastRaw && now - lastRawAt < 4000) return;   // 같은 QR은 4초 동안 중복 무시
+  var t = String(raw).trim().toUpperCase().replace(/\s+/g, '');
+  if (t === lastRaw && now - lastRawAt < 3000) return;   // 같은 QR 3초 중복 무시
   lastRaw = t; lastRawAt = now;
+  lastSeen = now;
 
-  if (t.indexOf('FEST5|') !== 0) {
+  var id = parseQR(t);
+  if (!id) {
+    beep(false);
     setMsg('축제 입장 QR이 아닙니다. 바코드나 다른 QR은 사용할 수 없어요.');
-    return;
-  }
-  var id = parseId(t);
-  if (!id || !QR_RE.test('FEST5|' + id)) {
-    setMsg('QR 형식이 올바르지 않아요. 다시 찍어 주세요.');
+    if (mode === 'device') devStatus('⛔ 축제 QR이 아닙니다', 'no');
     return;
   }
   setMsg('');
   lookup(id);
 }
 
-/* ===================== 화면 흐름 ===================== */
+/* ===================== 흐름 ===================== */
 function goTutorial() {
-  scanning = false; stopScanLoop(); clearTimeout(timer);
+  stopScanLoop(); clearTimeout(timer);
   stopStream();
+  devBuf = ''; clearTimeout(devTimer);
   showScreen('tutorial');
   countdown(5, 'tutCnt', goScan);
 }
@@ -391,20 +498,13 @@ function goScan() {
   clearTimeout(timer);
   showScreen('scan');
   setMsg('');
-  $('guide').textContent = '축제 QR을 네모 안에 맞춰 주세요';
   lastRaw = ''; lastRawAt = 0; lastSeen = Date.now();
-  scanning = true;
-  if (!stream) {
-    startCam(null).catch(function (e) {
-      setMsg('카메라를 켤 수 없어요 (' + (e && e.name ? e.name : '권한') + '). 아래 직접 입력이나 📷 사진으로 스캔을 이용하세요.');
-    });
-  }
-  startScanLoop();
+  setMode(mode);   // 화면 버튼 상태 + 카메라 또는 장비 대기 시작
 }
 
-// 등록 정보 조회 + 승인 판정 (확인 버튼 전 단계, 출입 기록 없음)
+// 등록 정보 조회 + 승인 판정 (출입 기록은 확인 버튼에서만 저장)
 function lookup(id) {
-  scanning = false; stopScanLoop();
+  stopScanLoop(); stopStream();
   showScreen('loading');
   $('loadTxt').textContent = '조회중입니다...';
   var t0 = Date.now();
@@ -415,6 +515,8 @@ function lookup(id) {
     });
   }).catch(function (e) { showError('서버 연결 실패: ' + e.message); });
 }
+
+var cur = null;
 
 function showInfo(res) {
   var r = res.record || {};
@@ -435,6 +537,7 @@ function showInfo(res) {
     : '';
   $('denyMsg').textContent = ok ? '' : (res.error || '출입 불가: 입구 담당자에게 문의하세요.');
   $('verifyBtn').classList.toggle('hide', !ok);
+  beep(ok);
   showScreen('info');
 }
 
@@ -489,16 +592,15 @@ function onFloorOk() {
 }
 
 function showError(m) {
-  scanning = false; stopScanLoop(); clearTimeout(timer);
+  stopScanLoop(); clearTimeout(timer);
   $('errTxt').textContent = m;
+  beep(false);
   showScreen('error');
 }
 
-var cur = null;
-
 /* ===================== 직접 입력 ===================== */
 function manualGo() {
-  var id = parseId($('manual').value);
+  var id = parseManual($('manual').value);
   if (!id) {
     setMsg('코드 형식을 확인해 주세요. 예: FEST5|1ACDF81B 또는 1ACDF81B');
     return;
@@ -506,10 +608,12 @@ function manualGo() {
   setMsg('');
   lookup(id);
 }
+$('manual').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); manualGo(); }
+});
 
 /* ===================== 사진으로 스캔 ===================== */
 function openFile() { $('fileIn').click(); }
-
 $('fileIn').addEventListener('change', function (ev) {
   var f = ev.target.files[0];
   if (!f) return;
@@ -525,7 +629,7 @@ $('fileIn').addEventListener('change', function (ev) {
       var code = jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' });
       if (code) found = code.data;
     }
-    if (found) handleRaw(found);
+    if (found) onScanned(found);
     else setMsg('QR을 읽지 못했어요. 가까이에서 밝게 다시 찍어 주세요.');
     ev.target.value = '';
   };
